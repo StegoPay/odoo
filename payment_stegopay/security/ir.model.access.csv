@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_stegopay_payment_system,stegopay.payment system,model_stegopay_payment,base.group_system,1,0,0,0
+access_stegopay_claim_system,stegopay.claim system,model_stegopay_claim,base.group_system,1,0,0,0

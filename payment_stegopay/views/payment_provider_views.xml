@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="payment_provider_form" model="ir.ui.view">
+        <field name="name">StegoPay Provider Form</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <group name="provider_credentials" position="inside">
+                <group invisible="code != 'stegopay'">
+                    <field name="stegopay_webhook_url" readonly="1"/>
+                    <div colspan="2" class="text-muted">
+                        Set this as the webhook URL in the StegoPay dashboard and paste its signing secret below.
+                        Test and live webhooks can share it. The Test state uses the test key.
+                    </div>
+                    <field name="stegopay_test_api_key" password="True" required="code == 'stegopay' and state == 'test'"/>
+                    <field name="stegopay_test_webhook_secret" password="True" required="code == 'stegopay' and state == 'test'"/>
+                    <field name="stegopay_live_api_key" password="True" required="code == 'stegopay' and state == 'enabled'"/>
+                    <field name="stegopay_live_webhook_secret" password="True" required="code == 'stegopay' and state == 'enabled'"/>
+                    <field name="stegopay_accept_late"/>
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>
