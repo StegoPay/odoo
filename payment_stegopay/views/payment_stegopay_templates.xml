@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- customers see "Cryptocurrency", never the provider: no "Secured by StegoPay" line on the payment form -->
+    <!-- Odoo's own "Secured by <provider>" line stays hidden (it sits in the inline form, which this provider doesn't
+         use); instead a small "Powered by StegoPay" line under "Cryptocurrency", unless switched off on the provider -->
     <template id="token_form" inherit_id="payment.token_form">
         <xpath expr="//t[@t-set='hide_secured_by']" position="attributes">
             <attribute name="t-value" separator=" " add="or provider_sudo.code == 'stegopay'"/>
@@ -10,6 +11,9 @@
     <template id="payment_method_form" inherit_id="payment.method_form">
         <xpath expr="//t[@t-set='hide_secured_by']" position="attributes">
             <attribute name="t-value" separator=" " add="or provider_sudo.code == 'stegopay'"/>
+        </xpath>
+        <xpath expr="//div[@t-if='not is_html_empty(provider_sudo.pre_msg)']" position="before">
+            <div t-if="provider_sudo.code == 'stegopay' and provider_sudo.stegopay_powered_by" class="crypto-powered-by w-100 mb-0 ms-4 small text-600">Powered by <a href="https://stegopay.com" target="_blank" rel="noopener" class="text-reset text-decoration-underline">StegoPay</a></div>
         </xpath>
     </template>
 

@@ -1,7 +1,7 @@
 # License: LGPL-3
 {
     'name': 'Payment Provider: Cryptocurrency (StegoPay)',
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.1.0',
     'category': 'Accounting/Payment Providers',
     'sequence': 350,
     'summary': "Crypto payments on a hosted checkout, paid straight to the merchant's own wallets.",

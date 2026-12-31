@@ -17,6 +17,7 @@
                     <field name="stegopay_live_api_key" password="True" required="code == 'stegopay' and state == 'enabled'"/>
                     <field name="stegopay_live_webhook_secret" password="True" required="code == 'stegopay' and state == 'enabled'"/>
                     <field name="stegopay_accept_late"/>
+                    <field name="stegopay_powered_by"/>
                 </group>
             </group>
         </field>

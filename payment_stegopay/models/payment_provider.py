@@ -24,6 +24,9 @@ class PaymentProvider(models.Model):
         string="Accept late payments", default=True,
         help="Yes: a payment that arrives in full after its 30-minute price quote ran out is accepted as usual. "
              "No: the transaction is put aside for you to check.")
+    stegopay_powered_by = fields.Boolean(
+        string="Powered by", default=True,
+        help="Show a small \"Powered by StegoPay\" line under the payment method on the payment form.")
     # Not in the form: for local tests against a StegoPay engine on 127.0.0.1 only (see core/logic.py).
     stegopay_api_base = fields.Char(copy=False, groups='base.group_system')
     stegopay_webhook_url = fields.Char(string="Webhook URL", compute='_compute_stegopay_webhook_url')

@@ -17,8 +17,9 @@ webhooks, after the payment is read back through the API with your key.
    set the state to **Enabled**.
 
 Customers see the payment method as **Cryptocurrency**, and the provider is named Cryptocurrency too (its name can
-show on payment method lines). The "Secured by" line under the method is hidden, so nothing customers see at your
-shop names StegoPay; the page they pay on is StegoPay's hosted checkout.
+show on payment method lines). Under the method there is a small, muted "Powered by StegoPay" line that links to
+stegopay.com; it is on by default, and unticking *Powered by* on the provider hides it. Odoo's own "Secured by" line
+stays hidden. The page they pay on is StegoPay's hosted checkout.
 
 ## Settings
 | Setting | |
@@ -26,6 +27,7 @@ shop names StegoPay; the page they pay on is StegoPay's hosted checkout.
 | State | Odoo's own switch: **Test mode** starts payments with the test key, **Enabled** with the live key. Webhooks are checked against both secrets. |
 | Test / live API key and webhook signing secret | from the StegoPay dashboard; readable by administrators only |
 | Accept late payments | on (default): a payment that arrives in full after its 30-minute price quote ran out is accepted; off: the transaction is put aside for you |
+| Powered by | on (default): the small "Powered by StegoPay" line under the payment method; off: hidden |
 
 ## What happens when
 Each time a customer pays (shop checkout, quotation or invoice in the portal, payment link), Odoo makes a transaction;
@@ -37,8 +39,8 @@ them back to the page they paid from; paying brings them to Odoo's payment statu
 | payment seen, confirming | internal note on the order / invoice |
 | paid | **Confirmed**, provider reference = the payment id; Odoo then confirms the quotation, creates the payment and reconciles the invoice as for any provider |
 | paid after the 30-minute price quote | as paid, or put aside if *Accept late payments* is off |
+| paid twice (two payments for one transaction, even for another amount) | note to refund the extra one; nothing else changes |
 | paid, but the transaction amount changed | put aside, with the difference |
-| paid twice (two payments for one transaction) | note to refund the extra one; nothing else changes |
 | paid for a transaction already cancelled or in error | note and a log line: refund it or keep it and fulfil the order |
 | ended short | put aside: ask for the rest or refund |
 | expired, nothing paid | internal note |

@@ -302,3 +302,24 @@ def _():
     declared = set(re.findall(r'^\s+(\w+) = fields\.', src, re.M))
     eq(declared, {'payment_id', 'tx_id', 'amount_usd', 'amount', 'currency', 'created_at', 'claimed_at'})
     eq(len(re.findall(r"models\.Constraint\(\s*'UNIQUE\(payment_id\)'", src)), 2)
+
+
+@t('powered-by: a provider setting, on by default, and a line under "Cryptocurrency" on the payment form only when on')
+def _():
+    import xml.etree.ElementTree as ET
+    base = os.path.join(HERE, '..', 'payment_stegopay')
+    model = open(os.path.join(base, 'models', 'payment_provider.py')).read()
+    eq(bool(re.search(r'stegopay_powered_by = fields\.Boolean\(\s*string="Powered by", default=True', model)), True, 'field, default on')
+    form = ET.parse(os.path.join(base, 'views', 'payment_provider_views.xml')).getroot()
+    eq(len(form.findall(".//field[@name='stegopay_powered_by']")), 1, 'in the provider form')
+    tpl = ET.parse(os.path.join(base, 'views', 'payment_stegopay_templates.xml')).getroot()
+    method = [x for x in tpl.findall('template') if x.get('id') == 'payment_method_form'][0]
+    xp = method.find("xpath[@expr=\"//div[@t-if='not is_html_empty(provider_sudo.pre_msg)']\"]")
+    eq(xp.get('position'), 'before')
+    line = xp.find('div')
+    eq(line.get('t-if'), "provider_sudo.code == 'stegopay' and provider_sudo.stegopay_powered_by")
+    eq(''.join(line.itertext()).split(), ['Powered', 'by', 'StegoPay'])
+    a = line.find('a')
+    eq([a.get('href'), a.get('target'), a.get('rel')], ['https://stegopay.com', '_blank', 'noopener'])
+    hide = method.find("xpath[@expr=\"//t[@t-set='hide_secured_by']\"]/attribute")
+    eq(hide.get('add'), "or provider_sudo.code == 'stegopay'", 'Odoo\'s own "Secured by" line stays hidden')
