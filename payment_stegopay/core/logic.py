@@ -15,7 +15,7 @@ import re
 
 from . import money
 
-VERSION = '0.1.0'
+VERSION = '0.1.1'
 AGENT = 'stegopay-odoo'
 LOCAL_HTTP_ENV = 'STEGOPAY_ODOO_ALLOW_LOCAL_HTTP'
 DEFAULT_API = 'https://api.stegopay.com'
@@ -182,21 +182,20 @@ def webhook(raw, ts, sig, s, api, w, now):
         return 200, 'already recorded'
     try:
         amount = money.norm(meta['amount'])
-        if status == 'paid_late' and not s['accept_late']:
+        if o.get('paid') and not o['needs_payment']:
+            # Paid twice (two checkouts, or an older checkout paid after the order was paid another way). The order
+            # keeps its status, whatever this payment's amount: holding a paid order would stop it being fulfilled.
+            w.note(order_id, 'Crypto payment %s received for an order that was already %s: %s. It was paid twice: refund this one from your wallet.' % (pid, o['status'], what))
+            w.log('warning', 'order %s paid twice' % order_id, _summary(p))
+        elif status == 'paid_late' and not s['accept_late']:
             w.hold(order_id, 'Crypto payment %s arrived in full after its price ran out: %s. Not applied automatically (setting). Check it and complete the order by hand.' % (pid, what))
         elif o['currency'] != meta['currency'] or money.cmp(money.norm(o['total']), amount) != 0:
             w.hold(order_id, 'Crypto payment %s paid %s %s, but the order is now %s %s. Check the difference.' % (pid, amount, meta['currency'], o['total'], o['currency']))
         elif o['needs_payment']:
             w.complete(order_id, pid, 'Crypto payment %s received: %s.' % (pid, what) + (' It arrived after its price ran out.' if status == 'paid_late' else ''))
         else:
-            # Paid twice (two checkouts), or the order was cancelled: there is no account credit, so the merchant decides.
-            # An order already paid keeps its status; the extra payment is noted and logged.
-            msg = 'Crypto payment %s received for an order that was already %s: %s.' % (pid, o['status'], what)
-            if o.get('paid'):
-                w.note(order_id, msg + ' It was paid twice: refund this one from your wallet.')
-                w.log('warning', 'order %s paid twice' % order_id, _summary(p))
-            else:
-                w.hold(order_id, msg + ' Refund it, or keep it and fulfil the order.')
+            # The order was cancelled or failed: there is no account credit, so the merchant decides.
+            w.hold(order_id, 'Crypto payment %s received for an order that was already %s: %s. Refund it, or keep it and fulfil the order.' % (pid, o['status'], what))
     except Exception as e:
         w.unclaim(pid)
         w.log('error', 'could not record the payment: %s' % e, {'order': order_id})

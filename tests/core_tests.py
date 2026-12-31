@@ -272,6 +272,19 @@ def _():
     eq(bool(re.search(r'paid twice', w.notes[-1][1])), True)
 
 
+@t('an older checkout for a different total paid after the order was paid: note only, the paid order is never held')
+def _():
+    w, api, c, s, pid = paid_flow()
+    w.orders[7].update(total='92.00', needs_payment=False, paid=True, status='Shipped')   # a second checkout was paid first
+    eq(hook(api, c, w, 'payment.paid', pid, s), (200, 'ok'))
+    eq([w.completed, w.held, w.orders[7]['status']], [[], [], 'Shipped'])
+    eq(bool(re.search(r'paid twice', w.notes[-1][1])), True)
+    w, api, c, s, pid = paid_flow('paid_late')
+    w.orders[7].update(needs_payment=False, paid=True, status='Shipped')
+    hook(api, c, w, 'payment.paid_late', pid, logic.settings({**OPTS, 'accept_late': 'no'}))
+    eq([w.completed, w.held, w.orders[7]['status']], [[], [], 'Shipped'], 'late, setting off, order already paid')
+
+
 @t('paid after the order was cancelled: held for the merchant')
 def _():
     w, api, c, s, pid = paid_flow()
